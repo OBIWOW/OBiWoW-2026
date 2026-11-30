@@ -5,10 +5,10 @@ Thank you for contributing to this workshop! This guide will help you add your m
 ## Workshop Structure
 ```
 /
-├── Monday/
+├── 07-Monday/
 │   ├── workshop1-topic-name/
 │   ├── workshop2-topic-name/
-├── Tuesday/
+├── 08-Tuesday/
 │   ├── workshop1-topic-name/
 ...
 ```
@@ -28,7 +28,7 @@ cd OBiWoW-2026
 ```
 
 ### Step 3: Add to Your Workshop Folder
-1. Navigate to the appropriate day (e.g., `Monday/`) and project folder
+1. Navigate to the appropriate day (e.g., `07-Monday/`) and project folder
 2. Add your materials:
    - Slides (PDF or PowerPoint)
    - Code/scripts
