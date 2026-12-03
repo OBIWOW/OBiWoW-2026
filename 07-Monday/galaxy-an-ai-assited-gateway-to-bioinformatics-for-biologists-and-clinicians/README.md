@@ -38,7 +38,7 @@ Open the [Galaxy presentation](https://docs.google.com/presentation/d/1TRTW-tuO8
 
 ## Hands-on Session - basics
 
-1. Download the [simple dataset to start](two-column-table.txt) to your laptop. 
+1. Download the [simple dataset to start](two-column-table.txt) to your laptop. (Click on the link to open and only then choose Download)
 2. Log into Galaxy at (https://galaxy.educloud.no)
 3. See the three panels:
       - Tools (entire set of tools you can use) - LEFT
