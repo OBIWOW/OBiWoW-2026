@@ -73,8 +73,9 @@ Open the [Galaxy presentation](https://docs.google.com/presentation/d/1TRTW-tuO8
       - Run
           - Select `Workflows` on the top menu, choose a workflow and run it by clicking on the white arrow on blue background on the right
       - Export
-          - Select `Workflows` on the top menu, choose a workflow and export it by clicking on the blue arrow in the right upper corner of the workflow box
-          - Before this you have to make the workflow accessible : Select `Workflows` on the top menu, choose a workflow and click on the `Share` icon in the line with workflow buttons.
+          - Select `Workflows` on the top menu, choose a workflow and click on the share icon (the three dots connected with two lines to the left of EDIT)
+          - Make it accessible (for export) by sliding the `Make Workflow accessible`
+          - Export it by clicking on the blue arrow in the right upper corner of the workflow box
 10. WORKFLOW
       - Extract from steps 6 & 7
       - Go to the three horisontal lines on the top of History and select `Extract workflow` in the dropdown
