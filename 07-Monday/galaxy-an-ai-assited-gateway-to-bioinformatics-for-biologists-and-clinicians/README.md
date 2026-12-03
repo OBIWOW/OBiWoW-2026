@@ -18,7 +18,7 @@ Galaxy-on-FOX is free to use and provides a daily user support for all intereste
    
 2. Before the start of the course it is recommended that all the participants :
    
-   -  [Apply for the **ec73 project** in Educloud](https://selfservice.educloud.no/identity-provider?providers=idporten%2Ceidas&referrer=%2Fmembership-application) The user support will receive an e-mail with your application and will approve your membership to ec73.
+   -  [Apply for the **ec73 project** in Educloud.](https://selfservice.educloud.no/identity-provider?providers=idporten%2Ceidas&referrer=%2Fmembership-application) The user support will receive an e-mail with your application and will approve your membership to ec73.
      
         <sub>_why do you need this_ : The web platform Galaxy sends its calculations for execution to the High Performance Computing (HPC) cluster FOX. To optimize the performance and management, clusters require that all calculations (jobs) run in dedicated projects. All users must be members of a cluster project in order to be allowed to run cluster jobs. Galaxy on FOX uses project ec73 and this is the project all the users shall apply for.</sub>
        
