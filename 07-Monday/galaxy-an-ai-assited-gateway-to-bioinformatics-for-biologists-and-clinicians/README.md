@@ -10,7 +10,7 @@ At USIT (https://www.usit.uio.no/) we have a galaxy instance which is connected 
 
 Galaxy-on-FOX is free to use and provides a daily user support for all interested users. It is very convenient for courses and teamwork in groups as it allows for sharing of resources and for reproduction both of procedures and results. It can easily integrate partners from national and foreign institutions.
 
-
+# Part 1
 
 ## Prerequisites 
 
@@ -32,9 +32,13 @@ Galaxy-on-FOX is free to use and provides a daily user support for all intereste
      
      <img src="Galaxy-welcome-page.png" center raw=true />
 
+# Part 2
+
 ## Presentation
 
 Open the [Galaxy presentation](https://docs.google.com/presentation/d/1TRTW-tuO8jX-CE_rGL2D-8NsPqYEjoo8)
+
+# Part 3
 
 ## Hands-on Session - basics
 
