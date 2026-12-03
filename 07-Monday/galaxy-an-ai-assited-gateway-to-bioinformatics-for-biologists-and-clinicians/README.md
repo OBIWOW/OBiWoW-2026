@@ -3,6 +3,8 @@
 ## Instructors
 Torfinn Nome, Sabry Razick, Pubudu Saneth Samarakoon, Nikolay Vazov
 
+<sub>for support before the workshop mail to: nikolaiv@uio.no</sub>
+
 ## Galaxy project at UiO - combining the web interface, AI and power of a high performance computer cluster FOX
 At USIT (https://www.usit.uio.no/) we have a galaxy instance which is connected to the High Performance Computing cluster FOX (https://galaxy.educloud.no). This instance has more than 6500 tools for bioinformatics. The galaxy-on-FOX instance is connected to an HPC cluster and allows for complex and heavy calculations. It also proposes a substantial storage of 1TB for each user. The datasets in this storage are manageable directly from the Galaxy by its file manager. 
 
