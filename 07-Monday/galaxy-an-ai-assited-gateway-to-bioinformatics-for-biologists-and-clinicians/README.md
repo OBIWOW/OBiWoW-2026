@@ -18,20 +18,15 @@ Galaxy-on-FOX is free to use and provides a daily user support for all intereste
    
 2. Before the start of the course it is recommended that all the participants :
    
-   -  Apply for the ec73 project in Educloud. Please follow the attached document : [Instructions to apply for the Galaxy project in Educloud](./GALAXY-FOX-portal-application.pdf). The user support will receive an e-mail with your application and will approve your membership to ec73.
+   -  [Apply for the **ec73 project** in Educloud](https://selfservice.educloud.no/identity-provider?providers=idporten%2Ceidas&referrer=%2Fmembership-application) The user support will receive an e-mail with your application and will approve your membership to ec73.
      
         <sub>_why do you need this_ : The web platform Galaxy sends its calculations for execution to the High Performance Computing (HPC) cluster FOX. To optimize the performance and management, clusters require that all calculations (jobs) run in dedicated projects. All users must be members of a cluster project in order to be allowed to run cluster jobs. Galaxy on FOX uses project ec73 and this is the project all the users shall apply for.</sub>
        
    -  Set up two-factor authentication, often referred to as OTP (One Time Passcode). You can set this up using ID-porten and an authentication app on your mobile. Please refer to the following link for detailed instructions [Set up two-factor authentication](https://www.uio.no/english/services/it/research/platforms/edu-research/help/two-factor-authentication.html)
   
 3.  After executing the two steps above, please log in to Galaxy using your username and password from the application and your OTP (One Time Passcode) generated on your mobile phone. To do this go to (https://galaxy.educloud.no/) and click on the Login button.
-     
-     <p align="center">
-     <img src="Educloud-login.png" center raw=true />
-     </p>
 
-
-   - If you succeed, you shall see the following page
+4.  If you succeed, you shall see the following page
      
      <img src="Galaxy-welcome-page.png" center raw=true />
 
