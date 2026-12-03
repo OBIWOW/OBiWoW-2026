@@ -32,7 +32,7 @@ Galaxy-on-FOX is free to use and provides a daily user support for all intereste
 
 ## Presentation
 
-Open the [Galaxy presentation](https://docs.google.com/presentation/d/1nmJh4OO_JMljCk96xLYti--sYX1xxGzd/edit?usp=sharing&ouid=109401063488907514927&rtpof=true&sd=true)
+Open the [Galaxy presentation](https://docs.google.com/presentation/d/1TRTW-tuO8jX-CE_rGL2D-8NsPqYEjoo8/edit?slide=id.h6730b752a52f54ea_0_0&pli=1#slide=id.h6730b752a52f54ea_0_0)
 
 ## Hands-on Session - basics
 
