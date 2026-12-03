@@ -44,7 +44,7 @@ Open the [Galaxy presentation](https://docs.google.com/presentation/d/1TRTW-tuO8
       - Tools (entire set of tools you can use) - LEFT
       - Menu of the selected tool (here you define how to run the tool) - CENTER
       - History (your individual workspace) - RIGHT
-4. Create a new history in the history pannel. Click on the + sign in the right upper corner and change the name by clicking on the name. Let's call it *OBiWoW2025*
+4. Create a new history in the history pannel. Click on the + sign in the right upper corner and change the name by clicking on the name. Let's call it *OBiWoW2026*
 5. Upload a dataset:
       - Go to `Upload` in the `Tools` menu and click on `Upload`
       - In the pop-up window, `Choose local file` and pick `two-column-table.txt` (the file which you have just downloaded at step 1)
