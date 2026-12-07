@@ -1,0 +1,543 @@
+---
+title: "How many people really had COVID antibodies?"
+subtitle: "A worked example of Bayesian learning, step by step"
+description: |
+  Based on Gelman, Vehtari, McElreath et al. (2026), *Bayesian Workflow*, Chapter 19
+  (Coronavirus testing). Stan models and data from the book's code (BSD-3, A. Gelman & A. Vehtari).
+format:
+  html:
+    toc: true
+    toc-location: left
+    toc-depth: 2
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    code-summary: "R code"
+    embed-resources: true
+    theme: cosmo
+    fig-width: 7
+    fig-height: 4.5
+    fig-dpi: 150
+execute:
+  warning: false
+  message: false
+---
+
+::: {.callout-note collapse="true"}
+## How to use this document
+
+The grey **R code** blocks run Stan, so they need R, cmdstanr and CmdStan. Render the
+document with the **Render** button in RStudio, or with `quarto render live_demo.qmd`.
+
+The **sliders** run in your web browser, so they work in the rendered HTML file even without R.
+Change them and watch the numbers and plots update.
+
+Each section matches a part of the talk and a section of `live_demo.R`.
+:::
+
+# Setup
+
+```{r}
+#| label: setup
+library(cmdstanr)    # interface to Stan
+library(posterior)   # summarising posterior draws
+library(bayesplot)   # plotting posterior draws
+library(ggplot2)
+
+# Make sure cmdstanr can find CmdStan (the compiler + sampler it drives)
+if (is.null(tryCatch(cmdstan_path(), error = function(e) NULL))) {
+  stop("CmdStan not found. Run cmdstanr::install_cmdstan() once, or set_cmdstan_path().")
+}
+cmdstan_version()
+
+theme_set(theme_minimal(base_size = 14))
+options(mc.cores = 4)
+set.seed(2026)
+
+# Shortest 95% posterior interval (better than the central interval when the
+# posterior is piled up against a boundary such as prevalence = 0)
+spin <- function(x, lower = NULL, upper = NULL, conf = 0.95) {
+  x <- sort(c(lower, as.vector(x), upper))
+  n <- length(x); gap <- round(conf * n)
+  width <- x[(gap + 1):n] - x[1:(n - gap)]
+  i <- which.min(width)
+  x[c(i, i + gap)]
+}
+pct <- function(x, digits = 1) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+```
+
+# Warm-up: a positive test is not a 95%-sure positive
+
+A test is 95% sensitive and 95% specific, and 1% of people are infected. You test positive.
+How likely is it that you are infected? Imagine testing 1000 people and **count**:
+
+```{ojs}
+//| echo: false
+viewof prev_b = Inputs.range([0.001, 0.3], {value: 0.01, step: 0.001, label: "Prevalence"})
+viewof sens_b = Inputs.range([0.5, 1], {value: 0.95, step: 0.005, label: "Sensitivity"})
+viewof spec_b = Inputs.range([0.8, 1], {value: 0.95, step: 0.001, label: "Specificity"})
+```
+
+```{ojs}
+//| echo: false
+tp_b = 1000 * prev_b * sens_b
+fp_b = 1000 * (1 - prev_b) * (1 - spec_b)
+md`Of 1000 people, **${(1000 * prev_b).toFixed(1)}** are infected and **${tp_b.toFixed(1)}** of them test positive.
+Of the **${(1000 * (1 - prev_b)).toFixed(1)}** who are not infected, **${fp_b.toFixed(1)}** test positive anyway.
+
+So P(infected | positive) = ${tp_b.toFixed(1)} / ${(tp_b + fp_b).toFixed(1)} = **${(100 * tp_b / (tp_b + fp_b)).toFixed(1)}%**.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  height: 140, marginLeft: 120,
+  x: {label: "Positive tests out of 1000 people", grid: true},
+  color: {domain: ["True positives", "False positives"], range: ["#2F5F94", "#B35C12"], legend: true},
+  marks: [
+    Plot.barX([{k: "True positives", n: tp_b}, {k: "False positives", n: fp_b}],
+              Plot.stackX({x: "n", y: () => "Positives", fill: "k"})),
+    Plot.ruleX([0])
+  ]
+})
+```
+
+::: {.callout-tip}
+## Try this
+Set prevalence to 20%. The same test suddenly looks very good. A test's accuracy alone does
+not tell you how far to trust a positive result; the **base rate** matters just as much.
+:::
+
+# The data
+
+Santa Clara County, California, April 2020 (Bendavid et al. 2020a). Six numbers:
+
+```{r}
+#| label: data
+y_sample <- 50;   n_sample <- 3330   # 50 positives out of 3330 people tested
+y_spec   <- 395;  n_spec   <- 401    # known-negative blood samples: 399 tested negative
+y_sens   <- 103;  n_sens   <- 122    # known-positive blood samples: 103 tested positive
+
+c(raw_positive_rate   = y_sample / n_sample,
+  lab_false_pos_rate  = 1 - y_spec / n_spec,
+  lab_sensitivity     = y_sens / n_sens)
+```
+
+The survey saw 1.5% positives. The lab saw 2 false positives out of 401, which is far too few
+samples to pin the false-positive rate down: it could easily be 1%–2%.
+
+# The plug-in correction, and why it breaks
+
+The standard fix solves for prevalence after plugging in fixed values for sensitivity and specificity:
+
+```{r}
+#| label: plugin
+correct_prev <- function(pos_rate, spec, sens) (pos_rate + spec - 1) / (sens + spec - 1)
+
+data.frame(specificity = c(0.995, 0.985, 0.980)) |>
+  transform(corrected_prevalence = pct(correct_prev(0.015, specificity, sens = 0.80)))
+```
+
+Two problems: it can give a **negative** prevalence, and it has no way to say that we don't
+know specificity precisely.
+
+# Bayes by hand: prior × likelihood on a grid
+
+For now, pretend we know sensitivity and specificity exactly. Try every prevalence from 0% to 5%,
+and ask how well each one explains 50 positives out of 3330. Multiply by the prior
+(uniform: every prevalence equally plausible), normalise, and you have the posterior.
+
+Move the sliders: small changes in specificity move the whole answer.
+
+```{ojs}
+//| echo: false
+viewof spec_g = Inputs.range([0.97, 1], {value: 0.995, step: 0.0005, label: "Specificity"})
+viewof sens_g = Inputs.range([0.5, 1], {value: 0.80, step: 0.01, label: "Sensitivity"})
+```
+
+```{ojs}
+//| echo: false
+grid_g = {
+  const ps = d3.range(0, 0.05 + 1e-12, 0.00005);
+  const ll = ps.map(p => {
+    const q = p * sens_g + (1 - p) * (1 - spec_g);   // chance a random person tests positive
+    return 50 * Math.log(q) + 3280 * Math.log(1 - q); // binomial log-likelihood
+  });
+  const m = d3.max(ll);
+  const w = ll.map(l => Math.exp(l - m));
+  const s = d3.sum(w);
+  return ps.map((p, i) => ({p, post: w[i] / s}));
+}
+cum_g = d3.cumsum(grid_g.map(d => d.post))
+q_g = (prob) => grid_g[d3.bisectLeft(cum_g, prob)].p
+plugin_g = (50 / 3330 + spec_g - 1) / (sens_g + spec_g - 1)
+```
+
+```{ojs}
+//| echo: false
+md`Posterior median **${(100 * q_g(0.5)).toFixed(2)}%**, 95% interval **${(100 * q_g(0.025)).toFixed(2)}%–${(100 * q_g(0.975)).toFixed(2)}%**.
+The plug-in formula gives **${(100 * plugin_g).toFixed(2)}%**${plugin_g < 0 ? " (impossible!)" : ""}.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  height: 300,
+  x: {label: "Prevalence", tickFormat: d => (100 * d).toFixed(0) + "%", domain: [0, 0.05]},
+  y: {label: "Posterior probability", ticks: []},
+  marks: [
+    Plot.areaY(grid_g, {x: "p", y: "post", fill: "#2F5F94", fillOpacity: 0.6}),
+    Plot.lineY(grid_g, {x: "p", y: "post", stroke: "#2F5F94"}),
+    Plot.ruleX([Math.max(0, plugin_g)], {stroke: "#B35C12", strokeDasharray: "4,3"}),
+    Plot.text([Math.max(0, plugin_g)], {x: d => d, frameAnchor: "top", dy: 8, dx: 6, textAnchor: "start",
+      text: () => "plug-in", fill: "#B35C12"}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+The same computation in R, for two specificities:
+
+```{r}
+#| label: grid
+#| fig-height: 4
+grid <- seq(0, 0.04, length.out = 801)
+bayes_grid <- function(spec, sens) {
+  prior      <- dunif(grid, 0, 1)
+  likelihood <- dbinom(y_sample, n_sample, grid * sens + (1 - grid) * (1 - spec))
+  posterior  <- prior * likelihood
+  data.frame(p = grid, posterior = posterior / sum(posterior),
+             spec = paste0("specificity = ", spec))
+}
+g <- rbind(bayes_grid(0.995, 0.80), bayes_grid(0.985, 0.80))
+g$spec <- factor(g$spec, levels = unique(g$spec))
+
+ggplot(g, aes(p, posterior)) +
+  geom_area(fill = "#3b6ea5", alpha = 0.6) +
+  facet_wrap(~ spec, ncol = 1) +
+  scale_x_continuous(labels = scales::percent) +
+  labs(x = "Prevalence", y = "Posterior probability") +
+  theme(axis.text.y = element_blank())
+```
+
+Bayes never gives a negative prevalence: the prior says prevalence lies between 0 and 1, so when the
+data point towards zero, probability just piles up near zero.
+
+# Model 1: learn prevalence and test accuracy together
+
+Instead of plugging in one value for specificity, treat sensitivity and specificity as unknowns
+too, and let the lab validation data inform them **in the same model**:
+
+| The model | In words |
+|---|---|
+| $y \sim \text{Binomial}(n,\ p_\text{pos})$ | the survey: 50 positives out of 3330 |
+| $p_\text{pos} = \pi\cdot\text{sens} + (1-\pi)(1-\text{spec})$ | a positive is a true positive or a false positive |
+| $y_\text{spec} \sim \text{Binomial}(n_\text{spec},\ \text{spec})$ | 399 of 401 known negatives tested negative |
+| $y_\text{sens} \sim \text{Binomial}(n_\text{sens},\ \text{sens})$ | 103 of 122 known positives tested positive |
+| $\pi,\ \text{spec},\ \text{sens} \sim \text{Uniform}(0, 1)$ | priors: no strong beliefs to start with |
+
+In Stan:
+
+```{r}
+#| label: model1-compile
+model_1 <- cmdstan_model("stan/01_simple.stan")
+model_1$print()
+```
+
+```{r}
+#| label: model1-fit
+data_1 <- list(y_sample = y_sample, n_sample = n_sample,
+               y_spec = y_spec, n_spec = n_spec,
+               y_sens = y_sens, n_sens = n_sens)
+
+fit_1 <- model_1$sample(data = data_1, seed = 1, refresh = 0, show_messages = FALSE)
+
+fit_1$summary(c("p", "spec", "sens"))
+fit_1$diagnostic_summary()
+```
+
+::: {.callout-note collapse="true"}
+## Reading the summary
+- **mean, median, q5, q95**: the centre and a 90% range of each unknown.
+- **rhat**: compares the 4 chains. Close to 1.00 means they agree.
+- **ess_bulk, ess_tail**: how many independent draws the chains are worth. Hundreds or more is plenty.
+- **diagnostic_summary()**: zero divergences means the sampler had no trouble.
+:::
+
+```{r}
+#| label: model1-numbers
+draws_1 <- fit_1$draws(format = "df")
+int_1 <- spin(draws_1$p, lower = 0, upper = 1)
+int_1
+mean(draws_1$p > 0.025)    # posterior probability that prevalence exceeds 2.5%
+```
+
+The 95% interval for prevalence is **`r pct(int_1[1])`–`r pct(int_1[2])`**. The study claimed
+2.5%–4.2%, and the posterior gives that range essentially zero probability.
+
+::: {.panel-tabset}
+
+## Specificity vs prevalence
+
+Each dot is one posterior draw: a plausible combination of specificity and prevalence. The data
+can't tell "low specificity, almost no infection" from "high specificity, about 2% infected".
+
+```{r}
+#| label: model1-scatter
+ggplot(draws_1[sample(nrow(draws_1), 2000), ], aes(spec, p)) +
+  geom_point(alpha = 0.3, size = 0.8, colour = "#3b6ea5") +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Specificity", y = "Prevalence")
+```
+
+## Prevalence
+
+```{r}
+#| label: model1-hist
+ggplot(draws_1, aes(p)) +
+  geom_histogram(bins = 40, fill = "#3b6ea5", colour = "white") +
+  annotate("rect", xmin = 0.025, xmax = 0.042, ymin = -Inf, ymax = Inf,
+           fill = "#c0392b", alpha = 0.12) +
+  annotate("text", x = 0.0335, y = Inf, vjust = 1.5, label = "study's claimed\nrange", colour = "#c0392b") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(x = "Prevalence", y = NULL) + theme(axis.text.y = element_blank())
+```
+
+## Trace plots
+
+Four chains, mixing well: they look like overlapping "fuzzy caterpillars".
+
+```{r}
+#| label: model1-trace
+mcmc_trace(fit_1$draws(c("p", "spec", "sens")))
+```
+
+:::
+
+::: {.callout-tip}
+## Try this
+Change `y_spec` to 395 (6 false positives instead of 2) in the data chunk and re-render.
+How much does the prevalence interval move?
+:::
+
+# More validation data, but from different labs
+
+The revised report (Bendavid et al. 2020b) pooled validation data from 13 specificity studies
+and 3 sensitivity studies. Pooled together, model 1 gets much tighter:
+
+```{r}
+#| label: model1b
+data_1b <- modifyList(data_1, list(y_spec = 3308, n_spec = 3324, y_sens = 130, n_sens = 157))
+fit_1b <- model_1$sample(data = data_1b, seed = 1, refresh = 0, show_messages = FALSE)
+spin(fit_1b$draws("p"), lower = 0, upper = 1)
+```
+
+But pooling assumes every lab has identical accuracy. Look at the labs one by one:
+
+```{r}
+#| label: lab-data
+data_2 <- list(
+  y_sample = 50, n_sample = 3330,
+  J_spec = 14,   # study 1 = the Santa Clara survey site, with no validation data (0/0)
+  y_spec = c(0, 368, 30, 70, 1102, 300, 311, 500, 198, 99, 29, 146, 105, 50),
+  n_spec = c(0, 371, 30, 70, 1102, 300, 311, 500, 200, 99, 31, 150, 108, 52),
+  J_sens = 4,
+  y_sens = c(0, 78, 27, 25),
+  n_sens = c(0, 85, 37, 35),
+  logit_spec_prior_scale = 1,
+  logit_sens_prior_scale = 1
+)
+labs <- rbind(
+  data.frame(type = "Specificity", rate = data_2$y_spec[-1] / data_2$n_spec[-1], n = data_2$n_spec[-1]),
+  data.frame(type = "Sensitivity", rate = data_2$y_sens[-1] / data_2$n_sens[-1], n = data_2$n_sens[-1])
+)
+ggplot(labs, aes(rate, type, size = n)) +
+  geom_point(alpha = 0.6, colour = "#3b6ea5") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(x = "Rate in each validation study", y = NULL, size = "Samples")
+```
+
+Specificity ranges from about 93.5% to 100%, and sensitivity from about 71% to 92%. The labs
+clearly differ. So which accuracy applies to the Santa Clara lab?
+
+# Model 2: a hierarchical model
+
+Give every lab its own sensitivity and specificity, drawn from a **population of labs**. The model
+learns the typical lab ($\mu$) and how much labs vary ($\sigma$). The survey lab has no validation
+data, so it borrows information from the others: **partial pooling**.
+
+| The model | In words |
+|---|---|
+| $\text{logit}(\text{spec}_j) \sim \text{Normal}(\mu_\text{spec},\ \sigma_\text{spec})$ | lab $j$'s specificity comes from a population of labs |
+| $\text{logit}(\text{sens}_j) \sim \text{Normal}(\mu_\text{sens},\ \sigma_\text{sens})$ | same for sensitivity |
+| $\mu_\text{spec},\ \mu_\text{sens} \sim \text{Normal}(4, 2)$ | a typical lab is roughly 88%–99.7% accurate |
+| $\sigma_\text{spec},\ \sigma_\text{sens} \sim \text{Normal}^+(0,\ \tau)$ | how much do labs differ? **$\tau$ is our choice** |
+
+```{r}
+#| label: model2-compile
+model_2 <- cmdstan_model("stan/02_hierarchical.stan")
+```
+
+## A weak prior: $\tau = 1$
+
+```{r}
+#| label: model2a
+fit_2a <- model_2$sample(data = data_2, seed = 1, refresh = 0, adapt_delta = 0.99,
+                         show_messages = FALSE)
+vars <- c("p", "spec[1]", "sens[1]", "sigma_logit_spec", "sigma_logit_sens")
+fit_2a$summary(vars)
+int_2a <- spin(fit_2a$draws("p"), lower = 0, upper = 1)
+int_2a_sens <- spin(fit_2a$draws("sens[1]"), lower = 0, upper = 1)
+```
+
+The 95% interval for prevalence is now **`r pct(int_2a[1])`–`r pct(int_2a[2])`**, and the
+Santa Clara lab's sensitivity could be anything from **`r pct(int_2a_sens[1], 0)`** to
+**`r pct(int_2a_sens[2], 0)`**. With only three sensitivity studies, the data can't rule out a
+terrible lab. But we know more than that: nobody uses an antibody test with 10% sensitivity.
+
+## What does the prior actually say?
+
+Nobody has intuition for "half-normal with scale $\tau$ on the logit scale". Instead, **simulate**:
+take a typical lab with 80% sensitivity, draw new labs from the prior, and look at their sensitivity.
+
+```{ojs}
+//| echo: false
+viewof tau_p = Inputs.range([0.05, 2], {value: 1, step: 0.05, label: "Prior scale τ"})
+```
+
+```{ojs}
+//| echo: false
+labs_p = {
+  const rn = d3.randomNormal.source(d3.randomLcg(42))(0, 1);
+  const mu = Math.log(0.8 / 0.2);
+  return Array.from({length: 5000}, () => {
+    const sigma = Math.abs(rn()) * tau_p;
+    return {sens: 1 / (1 + Math.exp(-(mu + sigma * rn())))};
+  });
+}
+below_p = labs_p.filter(d => d.sens < 0.5).length / labs_p.length
+md`With τ = **${tau_p}**, **${(100 * below_p).toFixed(1)}%** of simulated labs have sensitivity below 50%.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  height: 260,
+  x: {label: "Sensitivity of a new lab", domain: [0, 1], tickFormat: d => (100 * d).toFixed(0) + "%"},
+  y: {label: "Simulated labs"},
+  marks: [
+    Plot.rectY(labs_p, Plot.binX({y: "count"}, {x: "sens", thresholds: d3.range(0, 1.0001, 0.02), fill: "#7f8c8d"})),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {.callout-tip}
+## Try this
+Slide $\tau$ from 1 down to 0.3. At $\tau = 1$, labs with 30%–50% sensitivity are allowed. At
+$\tau = 0.3$, almost all labs stay between about 68% and 89%, which fits what we know about these assays.
+:::
+
+The same check in R:
+
+```{r}
+#| label: prior-predictive
+#| fig-height: 4.5
+sim_labs <- function(tau, n = 4000) {
+  sigma <- abs(rnorm(n, 0, tau))
+  data.frame(sens = plogis(rnorm(n, qlogis(0.8), sigma)),
+             prior = paste0("sigma ~ half-normal(0, ", tau, ")"))
+}
+prior_sims <- rbind(sim_labs(1), sim_labs(0.3))
+prior_sims$prior <- factor(prior_sims$prior, levels = unique(prior_sims$prior))
+ggplot(prior_sims, aes(sens)) +
+  geom_histogram(bins = 50, fill = "#7f8c8d", colour = "white") +
+  facet_wrap(~ prior, ncol = 1) +
+  scale_x_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(x = "Sensitivity of a new lab", y = NULL) + theme(axis.text.y = element_blank())
+```
+
+## An informed prior: $\tau = 0.3$
+
+```{r}
+#| label: model2b
+data_2b <- modifyList(data_2, list(logit_spec_prior_scale = 0.3, logit_sens_prior_scale = 0.3))
+
+# Start the sampler from Pathfinder (a fast approximation) to avoid a minor mode
+pth <- model_2$pathfinder(data = data_2b, seed = 1, refresh = 0, num_paths = 10,
+                          show_messages = FALSE, show_exceptions = FALSE)
+fit_2b <- model_2$sample(data = data_2b, seed = 1, refresh = 0, adapt_delta = 0.99, init = pth,
+                         show_messages = FALSE)
+fit_2b$summary(vars)
+int_2b <- spin(fit_2b$draws("p"), lower = 0, upper = 1)
+```
+
+Now the 95% interval for prevalence is **`r pct(int_2b[1])`–`r pct(int_2b[2])`**: labs may differ,
+but within plausible limits.
+
+## Comparing the three models
+
+```{r}
+#| label: compare
+#| fig-height: 5
+compare <- rbind(
+  data.frame(p = as.vector(fit_1$draws("p")),  model = "1: one test, pooled"),
+  data.frame(p = as.vector(fit_2a$draws("p")), model = "2a: labs differ, weak prior"),
+  data.frame(p = as.vector(fit_2b$draws("p")), model = "2b: labs differ, informed prior")
+)
+ggplot(compare, aes(p, fill = model)) +
+  geom_density(alpha = 0.5, colour = NA, bounds = c(0, 1), n = 4096) +
+  coord_cartesian(xlim = c(0, 0.06)) +
+  scale_x_continuous(labels = scales::percent) +
+  scale_fill_manual(values = c("#3b6ea5", "#c0392b", "#27ae60")) +
+  labs(x = "Prevalence", y = NULL, fill = NULL) +
+  theme(axis.text.y = element_blank(), legend.position = "top", legend.direction = "vertical")
+```
+
+# How much does the prior matter?
+
+Refit model 2 over a range of prior scales for lab-to-lab variation in sensitivity
+(specificity scale fixed at 0.5). This runs five fits, about 10–20 seconds.
+
+```{r}
+#| label: sweep
+taus <- c(0.1, 0.25, 0.5, 0.75, 1)
+sweep <- do.call(rbind, lapply(taus, function(tau) {
+  d <- modifyList(data_2, list(logit_spec_prior_scale = 0.5, logit_sens_prior_scale = tau))
+  f <- model_2$sample(data = d, seed = 1, refresh = 0, adapt_delta = 0.99,
+                      show_messages = FALSE, show_exceptions = FALSE)
+  p <- as.vector(f$draws("p"))
+  data.frame(tau = tau, lo = quantile(p, 0.05), med = median(p), hi = quantile(p, 0.95))
+}))
+rownames(sweep) <- NULL
+ggplot(sweep, aes(tau, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "#3b6ea5", alpha = 0.25) +
+  geom_line(linewidth = 1, colour = "#3b6ea5") +
+  geom_point(colour = "#3b6ea5") +
+  scale_y_log10(labels = scales::percent) +
+  labs(x = "Prior scale for lab-to-lab variation in sensitivity",
+       y = "Prevalence (median, 90% interval)")
+```
+
+The middle of the answer barely moves. The upper end depends strongly on how much lab-to-lab
+variation we allow. As $\tau \to 0$ we are back to complete pooling (all labs identical), which
+understates the uncertainty.
+
+# Summary
+
+| Analysis | Key assumption | Prevalence, 95% interval |
+|---|---|---|
+| Original preprint | test error not fully accounted for | 2.5%–4.2% |
+| Model 1 | one test, accuracy uncertain | `r pct(int_1[1])`–`r pct(int_1[2])` |
+| Model 2a | labs differ, weak prior ($\tau = 1$) | `r pct(int_2a[1])`–`r pct(int_2a[2])` |
+| Model 2b | labs differ, informed prior ($\tau = 0.3$) | `r pct(int_2b[1])`–`r pct(int_2b[2])` |
+
+1. **Start simple**, and expand the model when you see a reason to.
+2. **Every unknown is a parameter.** Test accuracy is uncertain, so let that uncertainty flow through.
+3. **Hierarchical models** share information between similar units: labs, batches, genes.
+4. **Judge priors by simulation**: ask what they predict, in units you understand.
+5. **Show how conclusions depend on assumptions.** Every method has them; Bayes makes them visible.
+
+**Further reading:** Gelman, Vehtari, McElreath et al. (2026), *Bayesian Workflow*, Chapter 19,
+and the book's code at <https://avehtari.github.io/Bayesian-Workflow>.

@@ -1,0 +1,600 @@
+---
+# Editing guide
+#  - Each "## Title" starts a new slide. The [text]{.eyebrow} part is the small coloured kicker.
+#  - ::: notes ... ::: is speaker notes (press S while presenting).
+#  - ::: {.fragment} ... ::: appears on the next click.
+#  - Card layouts: :::: {.cards} (2 across) or :::: {.cards3} (3 across), each card ::: {.card}
+#    (add .warm for orange, .grey for grey). Card titles: [Prior]{.card-title}. Big numbers: [3330]{.big}.
+#  - Figures are in figs/; re-create them by running live_demo.R with SAVE_FIGS <- TRUE.
+#  - Colours and fonts live in slides.scss.
+title: "How many people really had COVID antibodies?"
+subtitle: "Learning from imperfect tests, step by step, with R and Stan"
+author: "Owen Thomas, OCBE"
+institute: "Oslo Bioinformatics Workshop Week 2026"
+format:
+  revealjs:
+    theme: [default, slides.scss]
+    width: 1600
+    height: 900
+    margin: 0.06
+    slide-level: 2
+    slide-number: true
+    code-line-numbers: false
+    highlight-style: github
+    transition: fade
+    transition-speed: fast
+    hash-type: number
+    embed-resources: false
+    title-slide-attributes:
+      data-background-color: "#14213D"
+---
+
+
+## [The plan]{.eyebrow} One question, a series of models
+
+[Bayesian workflow is not “fit the model”. It is a loop: build something simple, look at it, find what’s wrong, improve it.]{.lead}
+
+::: {.steps}
+::: {.step .on}
+[1 · Start simple]{.card-title}
+Natural frequencies and Bayes’ rule
+:::
+::: {.step .on}
+[2 · Fit]{.card-title}
+Model 1 in Stan: one test, uncertain accuracy
+:::
+::: {.step}
+[3 · Question it]{.card-title}
+Are all labs really the same?
+:::
+::: {.step}
+[4 · Expand]{.card-title}
+Model 2: a hierarchical model
+:::
+::: {.step}
+[5 · Check priors]{.card-title}
+Simulate what the prior implies
+:::
+:::
+
+Two live demos in R along the way: after step 2 and after step 5.
+
+::: notes
+This is the shape of the whole hour. The coloured boxes are the first half. Emphasise that each step is driven by something we notice in the previous one, not a pre-planned recipe.
+:::
+
+# Bayes’ rule from counting people {background-color="#14213D"}
+
+## [Warm-up]{.eyebrow} A test is 95% accurate. 1 in 100 people have the disease. You test positive. {.alt background-color="#EEF1F5"}
+
+[How likely is it that you actually have it?]{.lead}
+
+:::: {.cards3}
+::: {.card .grey}
+[95%?]{.big .grey}
+What most people guess
+:::
+::: {.card .grey}
+[50%?]{.big .grey}
+A cautious guess
+:::
+::: {.card .warm .fragment}
+[16%]{.big .warm}
+The answer, once you count
+:::
+::::
+
+::: notes
+Ask the room to shout out a number before revealing. Most people say 95% or something close. Click to reveal 16%. Next slide shows where it comes from: just counting people.
+:::
+
+## [Count, don’t calculate]{.eyebrow} Imagine testing 1000 people
+
+:::: {.cards}
+::: {.card}
+1% are infected
+[10]{.big}
+95% of them test positive: [9.5 true positives]{.blue}
+:::
+::: {.card .warm}
+99% are not infected
+[990]{.big .warm}
+5% of them test positive anyway: [49.5 false positives]{.hl}
+:::
+::::
+
+::: {.card .grey .fragment}
+[9.5 / 59 ≈ 16%]{.big .md style="color:#14213D"}
+Of 59 positives, only 9.5 are real: when a condition is rare, false positives swamp true ones.
+:::
+
+::: notes
+Hold on to this; it is the whole story of today’s example. Section 1 of the demo script does exactly this arithmetic. The key point: the base rate (prevalence) matters as much as the test’s accuracy. This is Bayes’ rule; we’ve just done it with counts.
+:::
+
+## [What we just did]{.eyebrow} Bayes’ rule: update beliefs with data
+
+[posterior ∝ prior × likelihood]{.lead style="font-family:'Space Grotesk',sans-serif; font-size:1.8em"}
+
+:::: {.cards3}
+::: {.card .grey}
+[Prior]{.card-title}
+What is plausible before seeing this person’s test.
+
+*About 1% of people are infected.*
+:::
+::: {.card}
+[Likelihood]{.card-title}
+How probable the observed data are under each possibility.
+
+*A positive is likely if infected, unlikely (5%) if not.*
+:::
+::: {.card .warm}
+[Posterior]{.card-title}
+What is plausible after seeing the data.
+
+*16% chance of being infected.*
+:::
+::::
+
+Next: the same idea with **unknown** prevalence *and* **unknown** test accuracy.
+
+::: notes
+Keep this light; the theory lecture covers it properly. The one idea to land: every unknown gets a probability distribution, and data reshape those distributions. The posterior is the answer, and it comes with its uncertainty built in.
+:::
+
+# The Santa Clara study {background-color="#14213D"}
+
+## [The real problem]{.eyebrow} Santa Clara County, California, April 2020
+
+[Antibody testing to estimate how many had been infected]{.lead}
+
+:::: {.cards3}
+::: {.card}
+[3330]{.big}
+people tested
+:::
+::: {.card}
+[50]{.big}
+tested positive
+:::
+::: {.card}
+[1.5%]{.big}
+raw positive rate
+:::
+::::
+
+::: {.card .warm}
+**Their claim:** after adjustment, 2.5%–4.2% of the county infected, so 50–85 times more infections than reported cases, and an infection fatality rate of only 0.12%–0.2%.
+:::
+
+[Bendavid et al. (2020a), medRxiv preprint, 11 April 2020]{.source}
+
+::: notes
+This preprint got huge media attention because it implied COVID was far less deadly than thought. It was also controversial. The statistical problem: the test isn’t perfect, and when only 1.5% test positive, a small false-positive rate matters enormously — exactly the warm-up puzzle.
+:::
+
+## [The data · demo §2]{.eyebrow} Three small datasets, all binomial counts
+
+| Dataset | What it tells us about | Positive | Tested | Rate |
+|---|---|--:|--:|--:|
+| **Survey** of county residents | Prevalence (mixed with test error) | 50 | 3330 | 1.5% |
+| **Known negatives** (pre-COVID blood) | Specificity: P(negative \| not infected) | 2 | 401 | 0.5% false + |
+| **Known positives** (confirmed cases) | Sensitivity: P(positive \| infected) | 103 | 122 | 84% |
+
+::: {.card .warm}
+The catch: **2 false positives out of 401** is a very small sample. The true false-positive rate could easily be 1%–2%, and the survey only saw 1.5% positives.
+:::
+
+::: notes
+Specificity data: 399 of 401 known negatives tested negative. Sensitivity: 103 of 122 known positives tested positive. These are pooled numbers from the first preprint. Everything in this talk is just these six numbers.
+:::
+
+## [The standard fix · demo §3]{.eyebrow} Correcting for test error with a formula
+
+:::: {.columns}
+::: {.column width="52%"}
+```r
+prevalence =
+  (pos_rate + spec - 1) /
+  (sens + spec - 1)
+```
+Plug in the observed 1.5% positive rate and a sensitivity of 80%, then try a few specificities that the validation data can’t rule out:
+:::
+::: {.column width="48%"}
+| Specificity | “Corrected” prevalence |
+|--:|--:|
+| 99.5% | 1.3% |
+| 98.5% | 0.0% |
+| [98.0%]{.hl} | [−0.6% (impossible)]{.hl} |
+:::
+::::
+
+:::: {.cards}
+::: {.card .warm}
+[Problem 1]{.card-title}
+It can give a **negative** prevalence.
+:::
+::: {.card .warm}
+[Problem 2]{.card-title}
+It treats specificity as **known exactly**, so its uncertainty is lost.
+:::
+::::
+
+::: notes
+Run demo section 3 live here if you like: three calls to correct_prev(). The point: a tiny change in specificity, well within what 2-out-of-401 allows, moves the answer from 1.3% to nothing, and the formula has no way to express that we don’t know specificity precisely.
+:::
+
+# Model 1: learn prevalence and test accuracy together {background-color="#14213D"}
+
+## [Bayes by hand · demo §4]{.eyebrow} Prior × likelihood, computed on a grid
+
+:::: {.columns}
+::: {.column width="55%" .fig}
+![](figs/grid_posterior.png){fig-alt="Posterior for prevalence on a grid, assuming specificity 0.995 (peak near 1.3%) and 0.985 (piled up near 0%)"}
+:::
+::: {.column width="45%"}
+For now, pretend we **know** sensitivity and specificity. Try every prevalence from 0% to 4%, and ask how well each explains 50 positives out of 3330.
+
+Specificity 99.5%: prevalence around [1.3%]{.blue}.
+
+Specificity 98.5%: probability [piles up near 0]{.hl}, but never goes negative.
+:::
+::::
+
+::: notes
+This is the only place we compute a posterior “by hand”: ten lines of R, no Stan. The uniform prior means every prevalence is equally plausible to begin with; the likelihood is a binomial probability. Multiply, normalise, plot. Note it never goes negative: the prior says prevalence lives between 0 and 1. The interactive version of this is in live_demo.html.
+:::
+
+## [Model 1]{.eyebrow} Learn all three unknowns at once
+
+| The model | In words |
+|---|---|
+| `y ~ Binomial(n, p_pos)` | The survey count of 50 positives out of 3330 |
+| `p_pos = π·sens + (1 − π)·(1 − spec)` | A positive is either a true positive or a false positive |
+| `y_spec ~ Binomial(n_spec, spec)` | 399 of 401 known negatives tested negative |
+| `y_sens ~ Binomial(n_sens, sens)` | 103 of 122 known positives tested positive |
+| `π, spec, sens ~ Uniform(0, 1)` | Priors: no strong beliefs to start with |
+
+The validation studies are just **more data** in the same model. Uncertainty about the test flows straight into uncertainty about prevalence.
+
+::: notes
+This is the key conceptual step. Instead of plugging in a single specificity, we let the model learn specificity from the 401 known negatives at the same time as it learns prevalence. π (prevalence) is what we care about; spec and sens are “nuisance” parameters we must account for.
+:::
+
+## [Model 1 in Stan · stan/01_simple.stan]{.eyebrow} The whole model is about 15 lines
+
+:::: {.columns}
+::: {.column width="62%"}
+```stan
+data {
+  int y_sample, n_sample;  // 50, 3330
+  int y_spec, n_spec;      // 399, 401
+  int y_sens, n_sens;      // 103, 122
+}
+parameters {
+  real<lower=0, upper=1> p, spec, sens;
+}
+transformed parameters {
+  real p_sample = p * sens + (1 - p) * (1 - spec);
+}
+model {
+  y_sample ~ binomial(n_sample, p_sample);
+  y_spec   ~ binomial(n_spec, spec);
+  y_sens   ~ binomial(n_sens, sens);
+}
+```
+:::
+::: {.column width="38%" .small}
+**data**: the six numbers.
+
+**parameters**: the unknowns. Bounded to [0, 1], so the prior is uniform by default.
+
+**model**: how the data were generated, one line per dataset.
+
+Stan then draws thousands of samples from the posterior using Hamiltonian Monte Carlo.
+:::
+::::
+
+::: notes
+You write down how the data could have been generated; Stan does the inference. There is no special “Bayesian test” to choose. The R side is three lines: cmdstan_model(), $sample(), $summary().
+:::
+
+## [Live demo 1 · live_demo.R]{.eyebrow} Fit model 1 and look at the posterior {.dark background-color="#14213D"}
+
+- **§5** Compile and sample; read `$summary()`: mean, interval, R-hat, ESS
+- **§5** Check `$diagnostic_summary()`: no divergences, the sampler is healthy
+- **§6** Plot the draws: specificity against prevalence, and a histogram of prevalence
+- **§7** What if: add the larger validation data from the revised report
+
+Try live: change `y_spec` from 399 to 395 and refit.
+
+::: notes
+Pre-compile the models before the talk so this takes seconds. R-hat near 1.00 and ESS in the thousands mean the chains agree and we have enough draws. Expected output: prevalence mean ~1.0%, 95% shortest interval ~0.1% to 1.9%. With the revised validation data (§7): ~0.7% to 1.8%.
+:::
+
+## [Model 1 result]{.eyebrow} Specificity uncertainty drives everything
+
+:::: {.columns}
+::: {.column width="50%" .fig}
+![](figs/scatter_spec_p.png){fig-alt="Scatterplot of 2000 posterior draws: prevalence rises from 0% to 2.5% as specificity rises from 98.4% to 100%"}
+:::
+::: {.column width="50%"}
+Each dot is one posterior draw: a plausible combination of specificity and prevalence, given the data.
+
+If specificity is 98.5%, most positives are false and prevalence is [near 0]{.hl}.
+
+If specificity is 99.8%, prevalence is [about 1.5%–2%]{.blue}.
+
+The data can’t tell these apart, so the posterior keeps both.
+:::
+::::
+
+::: notes
+This is the single most important picture. The two unknowns are tied together: we can’t learn prevalence more precisely than we know the false-positive rate. A plug-in analysis would show you just one vertical slice of this cloud.
+:::
+
+## [Model 1 result]{.eyebrow} Consistent with almost no infection
+
+:::: {.columns}
+::: {.column width="58%" .fig}
+![](figs/hist_p_model1.png){fig-alt="Histogram of posterior prevalence, mostly between 0% and 2%, entirely to the left of the study's claimed range of 2.5% to 4.2%"}
+:::
+::: {.column width="42%"}
+95% posterior interval
+[0.1%–1.9%]{.big .md}
+
+Draws above the claimed 2.5%
+[≈ 0]{.big .md .warm}
+
+The original conclusion does not survive once test uncertainty is carried through.
+:::
+::::
+
+::: notes
+The book reports (0%, 1.8%); the demo uses fewer draws so the endpoints wobble slightly. We use the shortest interval because the posterior is squashed against zero. Not “the infection rate was zero”, but: these data can’t distinguish near-zero from 2%.
+:::
+
+# Model 2: labs differ {background-color="#14213D"}
+
+## [Questioning the model · demo §7–8]{.eyebrow} More validation data, but from different labs {.alt background-color="#EEF1F5"}
+
+The revised report pooled 13 specificity studies and 3 sensitivity studies. Pooled, model 1 gives a tighter **0.7%–1.8%**. But look at the labs one by one:
+
+**Specificity** by lab (13 studies, %)
+
+::: {.chips}
+[99.2]{.chip} [100]{.chip} [100]{.chip} [100]{.chip} [100]{.chip} [100]{.chip} [100]{.chip} [99.0]{.chip} [100]{.chip} [93.5]{.chip .warm} [97.3]{.chip .warm} [97.2]{.chip .warm} [96.2]{.chip .warm}
+:::
+
+**Sensitivity** by lab (3 studies, %)
+
+::: {.chips}
+[91.8]{.chip} [73.0]{.chip .warm} [71.4]{.chip .warm}
+:::
+
+[Labs clearly differ. So which accuracy applies to the Santa Clara lab?]{.lead}
+
+::: notes
+Percentages, from section 8 of the script. Several specificity studies are below 98% — which, from the plug-in slide, is enough to wipe out the signal. Pooling them all assumes every lab has identical accuracy, and that assumption is visibly false. Orange marks the labs well below the rest.
+:::
+
+## [Three ways to combine labs]{.eyebrow} Partial pooling: similar, not identical
+
+:::: {.cards3}
+::: {.card .grey}
+[Complete pooling]{.card-title}
+Treat all labs as one big lab.
+
+Ignores real differences, so uncertainty is **too small**. This is what the revised report did.
+:::
+::: {.card .grey}
+[No pooling]{.card-title}
+Each lab only learns from its own data.
+
+The survey lab has **no** validation data, so it learns nothing about its own accuracy.
+:::
+::: {.card}
+[Partial pooling]{.card-title}
+Each lab is drawn from a population of labs. The data say how much labs vary.
+
+A **hierarchical model**: labs borrow strength from each other.
+:::
+::::
+
+The bioinformatics version: genes, samples, batches or sequencing runs that are similar but not identical.
+
+::: notes
+This is the central idea of hierarchical (multilevel) models, and probably the single most useful Bayesian tool in bioinformatics: think limma’s empirical-Bayes moderation of gene-wise variances, or DESeq2’s shrinkage of dispersions and fold changes: the same idea. Complete pooling = between-lab variation fixed at zero.
+:::
+
+## [Model 2 · stan/02_hierarchical.stan]{.eyebrow} Each lab gets its own accuracy
+
+| The model | In words |
+|---|---|
+| `logit(spec_j) ~ Normal(μ_spec, σ_spec)` | Lab *j*’s specificity comes from a population of labs |
+| `logit(sens_j) ~ Normal(μ_sens, σ_sens)` | Same for sensitivity |
+| `μ_spec, μ_sens ~ Normal(4, 2)` | A typical lab is roughly 88%–99.7% accurate |
+| `σ_spec, σ_sens ~ Normal⁺(0, τ)` | How much do labs differ? [τ is our choice]{.hl} |
+
+:::: {.cards}
+::: {.card}
+**Logit scale** stretches 0–1 onto the whole line. logit(80%) ≈ 1.4.
+:::
+::: {.card}
+**Lab 1 is Santa Clara:** no validation data, so it learns from the other labs.
+:::
+::::
+
+::: notes
+Everything from model 1 stays: the survey likelihood, the binomial validation data. What’s new is one level up: the lab accuracies have their own distribution, with a mean (μ) and spread (σ) that are also learned. The only new choice is τ, the prior scale for the spread. We start with τ = 1, a common default.
+:::
+
+## [Model 2a · default weak prior, tau = 1 · demo §8]{.eyebrow} The answer becomes hopelessly wide
+
+:::: {.cards}
+::: {.card .warm}
+Prevalence, 95% interval
+[0%–10%]{.big .warm}
+The book’s longer run gives 0%–16%
+:::
+::: {.card .warm}
+Santa Clara lab’s sensitivity
+[10%–100%]{.big .warm}
+A test that misses 90% of infections?
+:::
+::::
+
+[With only 3 sensitivity studies, the data can’t rule out a terrible lab. But [we know more than that]{.hl}: no one would use an antibody test with 10% sensitivity.]{.lead}
+
+::: notes
+The model isn’t wrong; it’s honest about what these data alone can say. The sampler may report one or two divergent transitions here: mention that it’s a sign of a hard posterior geometry, which adapt_delta = 0.99 mostly handles. The fix is to put our real knowledge about plausible test accuracy into the prior. But first: what does τ = 1 actually claim?
+:::
+
+## [Prior predictive check · demo §9]{.eyebrow} Simulate what the prior believes
+
+:::: {.columns}
+::: {.column width="55%" .fig}
+![](figs/prior_predictive_sens.png){fig-alt="Simulated sensitivities of new labs: with tau 1 they spread from below 45% to near 100%; with tau 0.3 most stay between about 68% and 89%"}
+:::
+::: {.column width="45%"}
+Take a typical lab with 80% sensitivity. Draw new labs from the prior and plot their sensitivity.
+
+**τ = 1:** 1 new lab in 20 would have sensitivity below 45%. Not believable.
+
+**τ = 0.3:** 95% of labs fall between about 68% and 89%. That fits what we know about these assays.
+
+Priors are easiest to judge by what they predict, not by their parameters.
+:::
+::::
+
+::: notes
+This is the most transferable trick in the talk. Nobody has intuition for “half-normal with scale 1 on the logit scale”, but everybody has intuition for “can a lab have 40% sensitivity?”. Five lines of R, no Stan needed. The slider version is in live_demo.html.
+:::
+
+## [Model 2b · informed prior, tau = 0.3 · demo §10]{.eyebrow} Put what we know into the prior
+
+:::: {.columns}
+::: {.column width="55%" .fig}
+![](figs/compare_models.png){fig-alt="Posterior densities of prevalence for three models: model 1 and model 2b peak near 1% to 1.5% and end near 2.5%; model 2a has a long tail beyond 6%"}
+:::
+::: {.column width="45%"}
+Prevalence, 95% interval
+[0.2%–2.2%]{.big .md}
+
+Labs are allowed to differ, but within plausible limits.
+
+Still well below the claimed [2.5%–4.2%]{.hl}.
+
+[Book: 0.1%–2.1%]{.small}
+:::
+::::
+
+::: notes
+Green is the model we’d actually report. It is a bit wider than model 1 (blue), because we now admit labs differ, but it’s not the useless red tail. Note we changed the prior after seeing a problem: that’s fine as long as the reason is real knowledge (no one uses a 10%-sensitive test) and we report what we did.
+:::
+
+## [Live demo 2 · live_demo.R]{.eyebrow} The hierarchical model, step by step {.dark background-color="#14213D"}
+
+- **§8** Look at the per-lab rates, then fit with τ = 1: wide answer, a divergence or two
+- **§9** Prior predictive simulation: what τ = 1 and τ = 0.3 say about a new lab
+- **§10** Refit with τ = 0.3, starting from Pathfinder; compare all three models
+- **§11** Optional: refit over a range of τ and plot the prevalence interval
+
+Try live: set τ to 0.5 and refit. How much does the answer move?
+
+::: notes
+Expected: τ = 1 gives prevalence roughly 0%–10%; τ = 0.3 gives roughly 0.2%–2.2%. Pathfinder is a fast approximate method; we use it here only to give the sampler good starting points, because with this prior MCMC can occasionally get stuck in a minor mode. Section 11 runs five fits, about 10 seconds.
+:::
+
+## [Sensitivity analysis · demo §11]{.eyebrow} How much does the prior matter?
+
+:::: {.columns}
+::: {.column width="58%" .fig}
+![](figs/prior_sweep.png){fig-alt="Posterior median of prevalence stays near 1.3% to 1.5% as the prior scale rises from 0.1 to 1, while the upper end of the 90% interval rises from 2% to about 11%"}
+:::
+::: {.column width="42%"}
+**Middle of the answer:** stable at about 1.3%–1.5%.
+
+**Upper end:** 2% at small τ, about 11% at τ = 1.
+
+**τ → 0** is complete pooling: all labs identical, uncertainty understated.
+
+[Specificity scale fixed at 0.5. Log scale.]{.small}
+:::
+::::
+
+::: notes
+The book does a fuller version over 55 combinations of priors for sensitivity and specificity (Figure 19.5). The lesson: with only three sensitivity studies, the conclusion genuinely depends on what we assume about lab-to-lab variation. A non-Bayesian analysis has the same dependence; it just hides it, for example by assuming zero variation.
+:::
+
+# What we learned {background-color="#14213D"}
+
+## [What changed the conclusion]{.eyebrow} Same 50 positives, five answers {.alt background-color="#EEF1F5"}
+
+| Analysis | Key assumption | Prevalence, 95% interval |
+|---|---|--:|
+| [Original preprint]{.hl} | [Test error not fully accounted for]{.hl} | [2.5%–4.2%]{.hl} |
+| Model 1 | One test, accuracy uncertain | 0.1%–1.9% |
+| Model 1, revised data | All 13 + 3 labs identical | 0.7%–1.8% |
+| Model 2a | Labs differ, weak prior (τ = 1) | 0%–10% |
+| **Model 2b** | **Labs differ, informed prior (τ = 0.3)** | **0.2%–2.2%** |
+
+[Not “nobody was infected”. The data are [too weak]{.hl} to support a 50–85× undercount.]{.lead}
+
+::: notes
+Numbers from the demo script; the book’s longer runs differ slightly. The original also adjusted for demographics, which is a separate issue: the book’s section 19.5 handles that with multilevel regression and poststratification (MRP), which we’ve skipped. The conclusion matches the book: the data are consistent with near-zero prevalence and with the claims; they just don’t provide strong evidence either way.
+:::
+
+## [Take-home]{.eyebrow} Five lessons from one small example
+
+::: {.take}
+1. **Start simple**, and expand the model when you see a reason to.
+2. **Every unknown is a parameter.** Test accuracy is uncertain, so let the uncertainty flow through.
+3. **Hierarchical models** share information between similar units: labs, batches, genes.
+4. **Judge priors by simulation:** ask what they predict, in units you understand.
+5. **Show how conclusions depend on assumptions.** Every method has them; Bayes makes them visible.
+:::
+
+::: notes
+If people remember one thing: the Bayesian answer was wider than the original, and that was the correct answer. Honest uncertainty is a feature. And the prior sensitivity isn’t a weakness of Bayes: the original analysis made a much stronger assumption (zero lab variation) without saying so.
+:::
+
+## [Back to bioinformatics]{.eyebrow} The same structure shows up everywhere
+
+| In this example | In your data |
+|---|---|
+| Rare positives vs small false-positive rate | Low-frequency variants vs sequencing error |
+| Known negatives and positives | Spike-ins, reference samples, blanks |
+| Labs with different accuracy | Batches, runs, platforms, sites |
+| Partial pooling across labs | Shrinkage across genes (limma, DESeq2) |
+| Prevalence near the error rate | Contaminant taxa in low-biomass samples |
+
+Whenever the signal is close to the error rate, **how well you know the error rate** decides what you can conclude.
+
+::: notes
+Pick the one or two rows closest to your audience and expand on them. Many standard bioinformatics tools already use these ideas internally (empirical Bayes shrinkage); writing the model out explicitly, as here, lets you adapt it when your data don’t fit the standard tool.
+:::
+
+## [Resources]{.eyebrow} Thank you. Questions? {.dark background-color="#14213D"}
+
+:::: {.columns}
+::: {.column width="50%"}
+[The book]{.card-title}
+Gelman, Vehtari, McElreath, Simpson, Margossian, Yao, Kennedy, Gabry, Bürkner, Modrák, Leos Barajas (2026). *Bayesian Workflow*. Chapman & Hall. Chapter 19.
+
+<https://avehtari.github.io/Bayesian-Workflow>
+:::
+::: {.column width="50%"}
+[The code]{.card-title}
+Today’s demo: `live_demo.R`, `live_demo.html` and two Stan models. [Link to shared folder or repo]
+
+Python versions of the book’s case studies: <https://arviz-devs.github.io/bayesian-workflow/>
+
+Stan: <https://mc-stan.org>
+:::
+::::
+
+::: notes
+Point people to the book’s website, which has the full code for every chapter, and the Python port if they prefer Python. Fill in where you’ll share today’s demo folder.
+:::

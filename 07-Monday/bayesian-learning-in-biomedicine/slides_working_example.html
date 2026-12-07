@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="slides_files/libs/clipboard/clipboard.min.js"></script>
+<script src="slides_files/libs/quarto-html/tabby.min.js"></script>
+<script src="slides_files/libs/quarto-html/popper.min.js"></script>
+<script src="slides_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="slides_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="slides_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="slides_files/libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.38">
+
+  <meta name="author" content="Owen Thomas, OCBE">
+  <title>How many people really had COVID antibodies?</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="slides_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="slides_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="slides_files/libs/revealjs/dist/theme/quarto-fe0be107c61d9b8798fe3d019ffea780.css">
+  <link href="slides_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="slides_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="slides_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="slides_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section data-background-color="#14213D" class="quarto-title-block center">
+  <h1 class="title">How many people really had COVID antibodies?</h1>
+  <p class="subtitle">Learning from imperfect tests, step by step, with R and Stan</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Owen Thomas, OCBE 
+</div>
+        <p class="quarto-title-affiliation">
+            Oslo Bioinformatics Workshop Week 2026
+          </p>
+    </div>
+</div>
+
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">The plan</span> One question, a series of models</h2>
+<p><span class="lead">Bayesian workflow is not “fit the model”. It is a loop: build something simple, look at it, find what’s wrong, improve it.</span></p>
+<div class="steps">
+<div class="step on">
+<p><span class="card-title">1 · Start simple</span> Natural frequencies and Bayes’ rule</p>
+</div>
+<div class="step on">
+<p><span class="card-title">2 · Fit</span> Model 1 in Stan: one test, uncertain accuracy</p>
+</div>
+<div class="step">
+<p><span class="card-title">3 · Question it</span> Are all labs really the same?</p>
+</div>
+<div class="step">
+<p><span class="card-title">4 · Expand</span> Model 2: a hierarchical model</p>
+</div>
+<div class="step">
+<p><span class="card-title">5 · Check priors</span> Simulate what the prior implies</p>
+</div>
+</div>
+<p>Two live demos in R along the way: after step 2 and after step 5.</p>
+<aside class="notes">
+<p>This is the shape of the whole hour. The coloured boxes are the first half. Emphasise that each step is driven by something we notice in the previous one, not a pre-planned recipe.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section>
+<section class="title-slide slide level1 center" data-background-color="#14213D">
+<h1>Bayes’ rule from counting people</h1>
+
+</section>
+<section class="slide level2 alt" data-background-color="#EEF1F5">
+<h2><span class="eyebrow">Warm-up</span> A test is 95% accurate. 1 in 100 people have the disease. You test positive.</h2>
+<p><span class="lead">How likely is it that you actually have it?</span></p>
+<div class="cards3">
+<div class="card grey">
+<p><span class="big grey">95%?</span> What most people guess</p>
+</div>
+<div class="card grey">
+<p><span class="big grey">50%?</span> A cautious guess</p>
+</div>
+<div class="card warm fragment">
+<p><span class="big warm">16%</span> The answer, once you count</p>
+</div>
+</div>
+<aside class="notes">
+<p>Ask the room to shout out a number before revealing. Most people say 95% or something close. Click to reveal 16%. Next slide shows where it comes from: just counting people.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Count, don’t calculate</span> Imagine testing 1000 people</h2>
+<div class="cards">
+<div class="card">
+<p>1% are infected <span class="big">10</span> 95% of them test positive: <span class="blue">9.5 true positives</span></p>
+</div>
+<div class="card warm">
+<p>99% are not infected <span class="big warm">990</span> 5% of them test positive anyway: <span class="hl">49.5 false positives</span></p>
+</div>
+</div>
+<div class="card grey fragment">
+<p><span class="big md" style="color:#14213D">9.5 / 59 ≈ 16%</span> Of 59 positives, only 9.5 are real: when a condition is rare, false positives swamp true ones.</p>
+</div>
+<aside class="notes">
+<p>Hold on to this; it is the whole story of today’s example. Section 1 of the demo script does exactly this arithmetic. The key point: the base rate (prevalence) matters as much as the test’s accuracy. This is Bayes’ rule; we’ve just done it with counts.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">What we just did</span> Bayes’ rule: update beliefs with data</h2>
+<p><span class="lead" style="font-family:'Space Grotesk',sans-serif; font-size:1.8em">posterior ∝ prior × likelihood</span></p>
+<div class="cards3">
+<div class="card grey">
+<p><span class="card-title">Prior</span> What is plausible before seeing this person’s test.</p>
+<p><em>About 1% of people are infected.</em></p>
+</div>
+<div class="card">
+<p><span class="card-title">Likelihood</span> How probable the observed data are under each possibility.</p>
+<p><em>A positive is likely if infected, unlikely (5%) if not.</em></p>
+</div>
+<div class="card warm">
+<p><span class="card-title">Posterior</span> What is plausible after seeing the data.</p>
+<p><em>16% chance of being infected.</em></p>
+</div>
+</div>
+<p>Next: the same idea with <strong>unknown</strong> prevalence <em>and</em> <strong>unknown</strong> test accuracy.</p>
+<aside class="notes">
+<p>Keep this light; the theory lecture covers it properly. The one idea to land: every unknown gets a probability distribution, and data reshape those distributions. The posterior is the answer, and it comes with its uncertainty built in.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section class="title-slide slide level1 center" data-background-color="#14213D">
+<h1>The Santa Clara study</h1>
+
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">The real problem</span> Santa Clara County, California, April 2020</h2>
+<p><span class="lead">Antibody testing to estimate how many had been infected</span></p>
+<div class="cards3">
+<div class="card">
+<p><span class="big">3330</span> people tested</p>
+</div>
+<div class="card">
+<p><span class="big">50</span> tested positive</p>
+</div>
+<div class="card">
+<p><span class="big">1.5%</span> raw positive rate</p>
+</div>
+</div>
+<div class="card warm">
+<p><strong>Their claim:</strong> after adjustment, 2.5%–4.2% of the county infected, so 50–85 times more infections than reported cases, and an infection fatality rate of only 0.12%–0.2%.</p>
+</div>
+<p><span class="source">Bendavid et al.&nbsp;(2020a), medRxiv preprint, 11 April 2020</span></p>
+<aside class="notes">
+<p>This preprint got huge media attention because it implied COVID was far less deadly than thought. It was also controversial. The statistical problem: the test isn’t perfect, and when only 1.5% test positive, a small false-positive rate matters enormously — exactly the warm-up puzzle.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">The data · demo §2</span> Three small datasets, all binomial counts</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>What it tells us about</th>
+<th style="text-align: right;">Positive</th>
+<th style="text-align: right;">Tested</th>
+<th style="text-align: right;">Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Survey</strong> of county residents</td>
+<td>Prevalence (mixed with test error)</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">3330</td>
+<td style="text-align: right;">1.5%</td>
+</tr>
+<tr class="even">
+<td><strong>Known negatives</strong> (pre-COVID blood)</td>
+<td>Specificity: P(negative | not infected)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">401</td>
+<td style="text-align: right;">0.5% false +</td>
+</tr>
+<tr class="odd">
+<td><strong>Known positives</strong> (confirmed cases)</td>
+<td>Sensitivity: P(positive | infected)</td>
+<td style="text-align: right;">103</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">84%</td>
+</tr>
+</tbody>
+</table>
+<div class="card warm">
+<p>The catch: <strong>2 false positives out of 401</strong> is a very small sample. The true false-positive rate could easily be 1%–2%, and the survey only saw 1.5% positives.</p>
+</div>
+<aside class="notes">
+<p>Specificity data: 399 of 401 known negatives tested negative. Sensitivity: 103 of 122 known positives tested positive. These are pooled numbers from the first preprint. Everything in this talk is just these six numbers.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">The standard fix · demo §3</span> Correcting for test error with a formula</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a>prevalence <span class="ot">=</span></span>
+<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a>  (pos_rate <span class="sc">+</span> spec <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">/</span></span>
+<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>  (sens <span class="sc">+</span> spec <span class="sc">-</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Plug in the observed 1.5% positive rate and a sensitivity of 80%, then try a few specificities that the validation data can’t rule out:</p>
+</div><div class="column" style="width:48%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Specificity</th>
+<th style="text-align: right;">“Corrected” prevalence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">99.5%</td>
+<td style="text-align: right;">1.3%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">98.5%</td>
+<td style="text-align: right;">0.0%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;"><span class="hl">98.0%</span></td>
+<td style="text-align: right;"><span class="hl">−0.6% (impossible)</span></td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="cards">
+<div class="card warm">
+<p><span class="card-title">Problem 1</span> It can give a <strong>negative</strong> prevalence.</p>
+</div>
+<div class="card warm">
+<p><span class="card-title">Problem 2</span> It treats specificity as <strong>known exactly</strong>, so its uncertainty is lost.</p>
+</div>
+</div>
+<aside class="notes">
+<p>Run demo section 3 live here if you like: three calls to correct_prev(). The point: a tiny change in specificity, well within what 2-out-of-401 allows, moves the answer from 1.3% to nothing, and the formula has no way to express that we don’t know specificity precisely.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section class="title-slide slide level1 center" data-background-color="#14213D">
+<h1>Model 1: learn prevalence and test accuracy together</h1>
+
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Bayes by hand · demo §4</span> Prior × likelihood, computed on a grid</h2>
+<div class="columns">
+<div class="column fig" style="width:55%;">
+<p><img data-src="figs/grid_posterior.png" alt="Posterior for prevalence on a grid, assuming specificity 0.995 (peak near 1.3%) and 0.985 (piled up near 0%)"></p>
+</div><div class="column" style="width:45%;">
+<p>For now, pretend we <strong>know</strong> sensitivity and specificity. Try every prevalence from 0% to 4%, and ask how well each explains 50 positives out of 3330.</p>
+<p>Specificity 99.5%: prevalence around <span class="blue">1.3%</span>.</p>
+<p>Specificity 98.5%: probability <span class="hl">piles up near 0</span>, but never goes negative.</p>
+</div></div>
+<aside class="notes">
+<p>This is the only place we compute a posterior “by hand”: ten lines of R, no Stan. The uniform prior means every prevalence is equally plausible to begin with; the likelihood is a binomial probability. Multiply, normalise, plot. Note it never goes negative: the prior says prevalence lives between 0 and 1. The interactive version of this is in live_demo.html.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Model 1</span> Learn all three unknowns at once</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>The model</th>
+<th>In words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>y ~ Binomial(n, p_pos)</code></td>
+<td>The survey count of 50 positives out of 3330</td>
+</tr>
+<tr class="even">
+<td><code>p_pos = π·sens + (1 − π)·(1 − spec)</code></td>
+<td>A positive is either a true positive or a false positive</td>
+</tr>
+<tr class="odd">
+<td><code>y_spec ~ Binomial(n_spec, spec)</code></td>
+<td>399 of 401 known negatives tested negative</td>
+</tr>
+<tr class="even">
+<td><code>y_sens ~ Binomial(n_sens, sens)</code></td>
+<td>103 of 122 known positives tested positive</td>
+</tr>
+<tr class="odd">
+<td><code>π, spec, sens ~ Uniform(0, 1)</code></td>
+<td>Priors: no strong beliefs to start with</td>
+</tr>
+</tbody>
+</table>
+<p>The validation studies are just <strong>more data</strong> in the same model. Uncertainty about the test flows straight into uncertainty about prevalence.</p>
+<aside class="notes">
+<p>This is the key conceptual step. Instead of plugging in a single specificity, we let the model learn specificity from the 401 known negatives at the same time as it learns prevalence. π (prevalence) is what we care about; spec and sens are “nuisance” parameters we must account for.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Model 1 in Stan · stan/01_simple.stan</span> The whole model is about 15 lines</h2>
+<div class="columns">
+<div class="column" style="width:62%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode stan code-with-copy"><code class="sourceCode stan"><span id="cb2-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> {</span>
+<span id="cb2-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> y_sample, n_sample;  <span class="co">// 50, 3330</span></span>
+<span id="cb2-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> y_spec, n_spec;      <span class="co">// 399, 401</span></span>
+<span id="cb2-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> y_sens, n_sens;      <span class="co">// 103, 122</span></span>
+<span id="cb2-5"><a href="" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
+<span id="cb2-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>, <span class="kw">upper</span>=<span class="dv">1</span>&gt; p, spec, sens;</span>
+<span id="cb2-8"><a href="" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-9"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
+<span id="cb2-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> p_sample = p * sens + (<span class="dv">1</span> - p) * (<span class="dv">1</span> - spec);</span>
+<span id="cb2-11"><a href="" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
+<span id="cb2-13"><a href="" aria-hidden="true" tabindex="-1"></a>  y_sample ~ binomial(n_sample, p_sample);</span>
+<span id="cb2-14"><a href="" aria-hidden="true" tabindex="-1"></a>  y_spec   ~ binomial(n_spec, spec);</span>
+<span id="cb2-15"><a href="" aria-hidden="true" tabindex="-1"></a>  y_sens   ~ binomial(n_sens, sens);</span>
+<span id="cb2-16"><a href="" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column small" style="width:38%;">
+<p><strong>data</strong>: the six numbers.</p>
+<p><strong>parameters</strong>: the unknowns. Bounded to [0, 1], so the prior is uniform by default.</p>
+<p><strong>model</strong>: how the data were generated, one line per dataset.</p>
+<p>Stan then draws thousands of samples from the posterior using Hamiltonian Monte Carlo.</p>
+</div></div>
+<aside class="notes">
+<p>You write down how the data could have been generated; Stan does the inference. There is no special “Bayesian test” to choose. The R side is three lines: cmdstan_model(), $sample(), $summary().</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2 dark" data-background-color="#14213D">
+<h2><span class="eyebrow">Live demo 1 · live_demo.R</span> Fit model 1 and look at the posterior</h2>
+<ul>
+<li><strong>§5</strong> Compile and sample; read <code>$summary()</code>: mean, interval, R-hat, ESS</li>
+<li><strong>§5</strong> Check <code>$diagnostic_summary()</code>: no divergences, the sampler is healthy</li>
+<li><strong>§6</strong> Plot the draws: specificity against prevalence, and a histogram of prevalence</li>
+<li><strong>§7</strong> What if: add the larger validation data from the revised report</li>
+</ul>
+<p>Try live: change <code>y_spec</code> from 399 to 395 and refit.</p>
+<aside class="notes">
+<p>Pre-compile the models before the talk so this takes seconds. R-hat near 1.00 and ESS in the thousands mean the chains agree and we have enough draws. Expected output: prevalence mean ~1.0%, 95% shortest interval ~0.1% to 1.9%. With the revised validation data (§7): ~0.7% to 1.8%.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Model 1 result</span> Specificity uncertainty drives everything</h2>
+<div class="columns">
+<div class="column fig" style="width:50%;">
+<p><img data-src="figs/scatter_spec_p.png" alt="Scatterplot of 2000 posterior draws: prevalence rises from 0% to 2.5% as specificity rises from 98.4% to 100%"></p>
+</div><div class="column" style="width:50%;">
+<p>Each dot is one posterior draw: a plausible combination of specificity and prevalence, given the data.</p>
+<p>If specificity is 98.5%, most positives are false and prevalence is <span class="hl">near 0</span>.</p>
+<p>If specificity is 99.8%, prevalence is <span class="blue">about 1.5%–2%</span>.</p>
+<p>The data can’t tell these apart, so the posterior keeps both.</p>
+</div></div>
+<aside class="notes">
+<p>This is the single most important picture. The two unknowns are tied together: we can’t learn prevalence more precisely than we know the false-positive rate. A plug-in analysis would show you just one vertical slice of this cloud.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Model 1 result</span> Consistent with almost no infection</h2>
+<div class="columns">
+<div class="column fig" style="width:58%;">
+<p><img data-src="figs/hist_p_model1.png" alt="Histogram of posterior prevalence, mostly between 0% and 2%, entirely to the left of the study's claimed range of 2.5% to 4.2%"></p>
+</div><div class="column" style="width:42%;">
+<p>95% posterior interval <span class="big md">0.1%–1.9%</span></p>
+<p>Draws above the claimed 2.5% <span class="big md warm">≈ 0</span></p>
+<p>The original conclusion does not survive once test uncertainty is carried through.</p>
+</div></div>
+<aside class="notes">
+<p>The book reports (0%, 1.8%); the demo uses fewer draws so the endpoints wobble slightly. We use the shortest interval because the posterior is squashed against zero. Not “the infection rate was zero”, but: these data can’t distinguish near-zero from 2%.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section class="title-slide slide level1 center" data-background-color="#14213D">
+<h1>Model 2: labs differ</h1>
+
+</section>
+<section class="slide level2 alt" data-background-color="#EEF1F5">
+<h2><span class="eyebrow">Questioning the model · demo §7–8</span> More validation data, but from different labs</h2>
+<p>The revised report pooled 13 specificity studies and 3 sensitivity studies. Pooled, model 1 gives a tighter <strong>0.7%–1.8%</strong>. But look at the labs one by one:</p>
+<p><strong>Specificity</strong> by lab (13 studies, %)</p>
+<div class="chips">
+<p><span class="chip">99.2</span> <span class="chip">100</span> <span class="chip">100</span> <span class="chip">100</span> <span class="chip">100</span> <span class="chip">100</span> <span class="chip">100</span> <span class="chip">99.0</span> <span class="chip">100</span> <span class="chip warm">93.5</span> <span class="chip warm">97.3</span> <span class="chip warm">97.2</span> <span class="chip warm">96.2</span></p>
+</div>
+<p><strong>Sensitivity</strong> by lab (3 studies, %)</p>
+<div class="chips">
+<p><span class="chip">91.8</span> <span class="chip warm">73.0</span> <span class="chip warm">71.4</span></p>
+</div>
+<p><span class="lead">Labs clearly differ. So which accuracy applies to the Santa Clara lab?</span></p>
+<aside class="notes">
+<p>Percentages, from section 8 of the script. Several specificity studies are below 98% — which, from the plug-in slide, is enough to wipe out the signal. Pooling them all assumes every lab has identical accuracy, and that assumption is visibly false. Orange marks the labs well below the rest.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Three ways to combine labs</span> Partial pooling: similar, not identical</h2>
+<div class="cards3">
+<div class="card grey">
+<p><span class="card-title">Complete pooling</span> Treat all labs as one big lab.</p>
+<p>Ignores real differences, so uncertainty is <strong>too small</strong>. This is what the revised report did.</p>
+</div>
+<div class="card grey">
+<p><span class="card-title">No pooling</span> Each lab only learns from its own data.</p>
+<p>The survey lab has <strong>no</strong> validation data, so it learns nothing about its own accuracy.</p>
+</div>
+<div class="card">
+<p><span class="card-title">Partial pooling</span> Each lab is drawn from a population of labs. The data say how much labs vary.</p>
+<p>A <strong>hierarchical model</strong>: labs borrow strength from each other.</p>
+</div>
+</div>
+<p>The bioinformatics version: genes, samples, batches or sequencing runs that are similar but not identical.</p>
+<aside class="notes">
+<p>This is the central idea of hierarchical (multilevel) models, and probably the single most useful Bayesian tool in bioinformatics: think limma’s empirical-Bayes moderation of gene-wise variances, or DESeq2’s shrinkage of dispersions and fold changes: the same idea. Complete pooling = between-lab variation fixed at zero.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Model 2 · stan/02_hierarchical.stan</span> Each lab gets its own accuracy</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>The model</th>
+<th>In words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>logit(spec_j) ~ Normal(μ_spec, σ_spec)</code></td>
+<td>Lab <em>j</em>’s specificity comes from a population of labs</td>
+</tr>
+<tr class="even">
+<td><code>logit(sens_j) ~ Normal(μ_sens, σ_sens)</code></td>
+<td>Same for sensitivity</td>
+</tr>
+<tr class="odd">
+<td><code>μ_spec, μ_sens ~ Normal(4, 2)</code></td>
+<td>A typical lab is roughly 88%–99.7% accurate</td>
+</tr>
+<tr class="even">
+<td><code>σ_spec, σ_sens ~ Normal⁺(0, τ)</code></td>
+<td>How much do labs differ? <span class="hl">τ is our choice</span></td>
+</tr>
+</tbody>
+</table>
+<div class="cards">
+<div class="card">
+<p><strong>Logit scale</strong> stretches 0–1 onto the whole line. logit(80%) ≈ 1.4.</p>
+</div>
+<div class="card">
+<p><strong>Lab 1 is Santa Clara:</strong> no validation data, so it learns from the other labs.</p>
+</div>
+</div>
+<aside class="notes">
+<p>Everything from model 1 stays: the survey likelihood, the binomial validation data. What’s new is one level up: the lab accuracies have their own distribution, with a mean (μ) and spread (σ) that are also learned. The only new choice is τ, the prior scale for the spread. We start with τ = 1, a common default.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Model 2a · default weak prior, tau = 1 · demo §8</span> The answer becomes hopelessly wide</h2>
+<div class="cards">
+<div class="card warm">
+<p>Prevalence, 95% interval <span class="big warm">0%–10%</span> The book’s longer run gives 0%–16%</p>
+</div>
+<div class="card warm">
+<p>Santa Clara lab’s sensitivity <span class="big warm">10%–100%</span> A test that misses 90% of infections?</p>
+</div>
+</div>
+<p><span class="lead">With only 3 sensitivity studies, the data can’t rule out a terrible lab. But <span class="hl">we know more than that</span>: no one would use an antibody test with 10% sensitivity.</span></p>
+<aside class="notes">
+<p>The model isn’t wrong; it’s honest about what these data alone can say. The sampler may report one or two divergent transitions here: mention that it’s a sign of a hard posterior geometry, which adapt_delta = 0.99 mostly handles. The fix is to put our real knowledge about plausible test accuracy into the prior. But first: what does τ = 1 actually claim?</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Prior predictive check · demo §9</span> Simulate what the prior believes</h2>
+<div class="columns">
+<div class="column fig" style="width:55%;">
+<p><img data-src="figs/prior_predictive_sens.png" alt="Simulated sensitivities of new labs: with tau 1 they spread from below 45% to near 100%; with tau 0.3 most stay between about 68% and 89%"></p>
+</div><div class="column" style="width:45%;">
+<p>Take a typical lab with 80% sensitivity. Draw new labs from the prior and plot their sensitivity.</p>
+<p><strong>τ = 1:</strong> 1 new lab in 20 would have sensitivity below 45%. Not believable.</p>
+<p><strong>τ = 0.3:</strong> 95% of labs fall between about 68% and 89%. That fits what we know about these assays.</p>
+<p>Priors are easiest to judge by what they predict, not by their parameters.</p>
+</div></div>
+<aside class="notes">
+<p>This is the most transferable trick in the talk. Nobody has intuition for “half-normal with scale 1 on the logit scale”, but everybody has intuition for “can a lab have 40% sensitivity?”. Five lines of R, no Stan needed. The slider version is in live_demo.html.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Model 2b · informed prior, tau = 0.3 · demo §10</span> Put what we know into the prior</h2>
+<div class="columns">
+<div class="column fig" style="width:55%;">
+<p><img data-src="figs/compare_models.png" alt="Posterior densities of prevalence for three models: model 1 and model 2b peak near 1% to 1.5% and end near 2.5%; model 2a has a long tail beyond 6%"></p>
+</div><div class="column" style="width:45%;">
+<p>Prevalence, 95% interval <span class="big md">0.2%–2.2%</span></p>
+<p>Labs are allowed to differ, but within plausible limits.</p>
+<p>Still well below the claimed <span class="hl">2.5%–4.2%</span>.</p>
+<p><span class="small">Book: 0.1%–2.1%</span></p>
+</div></div>
+<aside class="notes">
+<p>Green is the model we’d actually report. It is a bit wider than model 1 (blue), because we now admit labs differ, but it’s not the useless red tail. Note we changed the prior after seeing a problem: that’s fine as long as the reason is real knowledge (no one uses a 10%-sensitive test) and we report what we did.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2 dark" data-background-color="#14213D">
+<h2><span class="eyebrow">Live demo 2 · live_demo.R</span> The hierarchical model, step by step</h2>
+<ul>
+<li><strong>§8</strong> Look at the per-lab rates, then fit with τ = 1: wide answer, a divergence or two</li>
+<li><strong>§9</strong> Prior predictive simulation: what τ = 1 and τ = 0.3 say about a new lab</li>
+<li><strong>§10</strong> Refit with τ = 0.3, starting from Pathfinder; compare all three models</li>
+<li><strong>§11</strong> Optional: refit over a range of τ and plot the prevalence interval</li>
+</ul>
+<p>Try live: set τ to 0.5 and refit. How much does the answer move?</p>
+<aside class="notes">
+<p>Expected: τ = 1 gives prevalence roughly 0%–10%; τ = 0.3 gives roughly 0.2%–2.2%. Pathfinder is a fast approximate method; we use it here only to give the sampler good starting points, because with this prior MCMC can occasionally get stuck in a minor mode. Section 11 runs five fits, about 10 seconds.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Sensitivity analysis · demo §11</span> How much does the prior matter?</h2>
+<div class="columns">
+<div class="column fig" style="width:58%;">
+<p><img data-src="figs/prior_sweep.png" alt="Posterior median of prevalence stays near 1.3% to 1.5% as the prior scale rises from 0.1 to 1, while the upper end of the 90% interval rises from 2% to about 11%"></p>
+</div><div class="column" style="width:42%;">
+<p><strong>Middle of the answer:</strong> stable at about 1.3%–1.5%.</p>
+<p><strong>Upper end:</strong> 2% at small τ, about 11% at τ = 1.</p>
+<p><strong>τ → 0</strong> is complete pooling: all labs identical, uncertainty understated.</p>
+<p><span class="small">Specificity scale fixed at 0.5. Log scale.</span></p>
+</div></div>
+<aside class="notes">
+<p>The book does a fuller version over 55 combinations of priors for sensitivity and specificity (Figure 19.5). The lesson: with only three sensitivity studies, the conclusion genuinely depends on what we assume about lab-to-lab variation. A non-Bayesian analysis has the same dependence; it just hides it, for example by assuming zero variation.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section></section>
+<section>
+<section class="title-slide slide level1 center" data-background-color="#14213D">
+<h1>What we learned</h1>
+
+</section>
+<section class="slide level2 alt" data-background-color="#EEF1F5">
+<h2><span class="eyebrow">What changed the conclusion</span> Same 50 positives, five answers</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Analysis</th>
+<th>Key assumption</th>
+<th style="text-align: right;">Prevalence, 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="hl">Original preprint</span></td>
+<td><span class="hl">Test error not fully accounted for</span></td>
+<td style="text-align: right;"><span class="hl">2.5%–4.2%</span></td>
+</tr>
+<tr class="even">
+<td>Model 1</td>
+<td>One test, accuracy uncertain</td>
+<td style="text-align: right;">0.1%–1.9%</td>
+</tr>
+<tr class="odd">
+<td>Model 1, revised data</td>
+<td>All 13 + 3 labs identical</td>
+<td style="text-align: right;">0.7%–1.8%</td>
+</tr>
+<tr class="even">
+<td>Model 2a</td>
+<td>Labs differ, weak prior (τ = 1)</td>
+<td style="text-align: right;">0%–10%</td>
+</tr>
+<tr class="odd">
+<td><strong>Model 2b</strong></td>
+<td><strong>Labs differ, informed prior (τ = 0.3)</strong></td>
+<td style="text-align: right;"><strong>0.2%–2.2%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="lead">Not “nobody was infected”. The data are <span class="hl">too weak</span> to support a 50–85× undercount.</span></p>
+<aside class="notes">
+<p>Numbers from the demo script; the book’s longer runs differ slightly. The original also adjusted for demographics, which is a separate issue: the book’s section 19.5 handles that with multilevel regression and poststratification (MRP), which we’ve skipped. The conclusion matches the book: the data are consistent with near-zero prevalence and with the claims; they just don’t provide strong evidence either way.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Take-home</span> Five lessons from one small example</h2>
+<div class="take">
+<ol type="1">
+<li><strong>Start simple</strong>, and expand the model when you see a reason to.</li>
+<li><strong>Every unknown is a parameter.</strong> Test accuracy is uncertain, so let the uncertainty flow through.</li>
+<li><strong>Hierarchical models</strong> share information between similar units: labs, batches, genes.</li>
+<li><strong>Judge priors by simulation:</strong> ask what they predict, in units you understand.</li>
+<li><strong>Show how conclusions depend on assumptions.</strong> Every method has them; Bayes makes them visible.</li>
+</ol>
+</div>
+<aside class="notes">
+<p>If people remember one thing: the Bayesian answer was wider than the original, and that was the correct answer. Honest uncertainty is a feature. And the prior sensitivity isn’t a weakness of Bayes: the original analysis made a much stronger assumption (zero lab variation) without saying so.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+<h2><span class="eyebrow">Back to bioinformatics</span> The same structure shows up everywhere</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>In this example</th>
+<th>In your data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rare positives vs small false-positive rate</td>
+<td>Low-frequency variants vs sequencing error</td>
+</tr>
+<tr class="even">
+<td>Known negatives and positives</td>
+<td>Spike-ins, reference samples, blanks</td>
+</tr>
+<tr class="odd">
+<td>Labs with different accuracy</td>
+<td>Batches, runs, platforms, sites</td>
+</tr>
+<tr class="even">
+<td>Partial pooling across labs</td>
+<td>Shrinkage across genes (limma, DESeq2)</td>
+</tr>
+<tr class="odd">
+<td>Prevalence near the error rate</td>
+<td>Contaminant taxa in low-biomass samples</td>
+</tr>
+</tbody>
+</table>
+<p>Whenever the signal is close to the error rate, <strong>how well you know the error rate</strong> decides what you can conclude.</p>
+<aside class="notes">
+<p>Pick the one or two rows closest to your audience and expand on them. Many standard bioinformatics tools already use these ideas internally (empirical Bayes shrinkage); writing the model out explicitly, as here, lets you adapt it when your data don’t fit the standard tool.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2 dark" data-background-color="#14213D">
+<h2><span class="eyebrow">Resources</span> Thank you. Questions?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="card-title">The book</span> Gelman, Vehtari, McElreath, Simpson, Margossian, Yao, Kennedy, Gabry, Bürkner, Modrák, Leos Barajas (2026). <em>Bayesian Workflow</em>. Chapman &amp; Hall. Chapter 19.</p>
+<p><a href="https://avehtari.github.io/Bayesian-Workflow" class="uri">https://avehtari.github.io/Bayesian-Workflow</a></p>
+</div><div class="column" style="width:50%;">
+<p><span class="card-title">The code</span> Today’s demo: <code>live_demo.R</code>, <code>live_demo.html</code> and two Stan models. [Link to shared folder or repo]</p>
+<p>Python versions of the book’s case studies: <a href="https://arviz-devs.github.io/bayesian-workflow/" class="uri">https://arviz-devs.github.io/bayesian-workflow/</a></p>
+<p>Stan: <a href="https://mc-stan.org" class="uri">https://mc-stan.org</a></p>
+</div></div>
+<aside class="notes">
+<p>Point people to the book’s website, which has the full code for every chapter, and the Python port if they prefer Python. Fill in where you’ll share today’s demo folder.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="slides_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="slides_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="slides_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="slides_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="slides_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="slides_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="slides_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="slides_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="slides_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="slides_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'fast',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1600,
+
+        height: 900,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 6.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
