@@ -25,4 +25,20 @@ Participants will learn how the Federated EGA metadata model is structured and w
 ## Who should attend?
 
 Project PIs, researchers, data managers and support staff who handle or plan to submit human-sensitive data, such as human genomics and other human-related data.
+Learning outcomes
+
+## Learning outcomes
+
+After attending this workshop, learners will:
+
+* Develop a broader understanding of the general regulations for sharing human-sensitive datasets
+* Be informed about high-level initiatives such as the European Health Data Space
+* Be able to submit a dataset to the Federated European Genome/Phenome Archive
+* Understand how to register metadata on the central EGA portal and how to link them with the dataset
+* Learn the role of the various actors in GDPR content, including Data Controller, Data Processor, and Data Access Committee.
+
+## Prerequisites
+
+Please consult the document provided in this repository. Please contact us at fega-norway-support@elixir.no after generating the account, 
+and do reach out at the same address if you encounter any issues with the remaining procedures.
 
