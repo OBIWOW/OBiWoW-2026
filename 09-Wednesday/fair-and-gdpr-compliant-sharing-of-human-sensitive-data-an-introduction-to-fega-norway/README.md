@@ -39,6 +39,6 @@ After attending this workshop, learners will:
 
 ## Prerequisites
 
-Please consult the document provided in this repository. Please contact us at fega-norway-support@elixir.no after generating the account, 
+Please consult the [instruction document](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/FEGA%20Workshop%20instructions.pdf) provided in this repository. Please contact us at fega-norway-support@elixir.no after generating the account, 
 and do reach out at the same address if you encounter any issues with the remaining procedures.
 
