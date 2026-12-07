@@ -1,0 +1,8 @@
+#Title: my random number XXXXX
+## Fully syntetic/imaginated vcf like file, not like an vcf at all
+## Header 1 def
+## Header 2 def
+## Header 3 def
+#Variant headers 
+chr1 123456 A C ........
+
