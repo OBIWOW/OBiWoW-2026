@@ -2,4 +2,9 @@
 
 ## Instructor
 
-Federico Bianchini
+Kjell Petersen, Eivind Hovig, Pål Sætrom, Federico Bianchini
+
+## Helpers
+
+ Pável Vázquez Faci,  Yehia Mokhtar Farag
+
