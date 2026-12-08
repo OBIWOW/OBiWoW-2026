@@ -8,6 +8,8 @@ Kjell Petersen, Eivind Hovig, Pål Sætrom, Federico Bianchini
 
  Pável Vázquez Faci,  Yehia Mokhtar Farag
 
+##
+
 ELIXIR Norway invites you to a one-day workshop on managing and sharing human sensitive data, with a particular focus on the [Federated European Genome-phenome Archive (FEGA)](https://ega-archive.org/about/projects-and-funders/federated-ega/) and the [FEGA Norway](https://ega.elixir.no/) node operated by ELIXIR Norway. This event is part of the [Oslo Bioinformatics Workshop Week (OBiWoW) 2026](https://www.mn.uio.no/bils/english/events/oslo-bioinfomatics-week/oslo-bioinformatics-workshop-week-2026/), where the [OBiWoW programme](https://www.mn.uio.no/bils/english/events/oslo-bioinfomatics-week/oslo-bioinformatics-workshop-week-2026/program/) lists it as *FAIR and GDPR-compliant sharing of human-sensitive data: an introduction to FEGA Norway*.
 
 ## Morning seminar (10:00-12:00)
