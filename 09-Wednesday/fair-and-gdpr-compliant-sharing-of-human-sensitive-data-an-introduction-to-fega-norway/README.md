@@ -45,7 +45,7 @@ Please consult the [instruction document](https://github.com/bianchini88/OBiWoW-
 and do reach out at the same address if you encounter any issues with the remaining procedures. For the workshop, download the test files: 
 * [Testfile1.fq](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Testfile1.fq)
 * [Testfile2.fq](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Testfile2.fq)
-* [Testfile3.fq](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Testfile3.fq)
+* [Testfile3.vcf](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Testfile3.vcf)
 and the [public key](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/fega-norway-test.pub.pem)
 
 
