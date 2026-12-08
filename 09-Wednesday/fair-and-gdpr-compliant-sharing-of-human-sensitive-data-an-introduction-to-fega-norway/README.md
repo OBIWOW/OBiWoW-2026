@@ -22,7 +22,7 @@ We will present the Federated EGA network and the FEGA Norway node, which are th
 
 ## Afternoon hands-on session (12:30-15:00)
 
-Participants will learn how the Federated EGA metadata model is structured and will go through a complete data submission to FEGA Norway, including preparing the required encrypted files and accompanying metadata.
+Participants will learn how the Federated EGA metadata model is structured and will go through a complete data submission to FEGA Norway, including preparing the required encrypted files and accompanying metadata. The slides for the hands-on session can be downloaded from this repo ([link](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Hands-On%20-%20FEGA%20Norway%20.pdf))
 
 ## Who should attend?
 
@@ -46,5 +46,7 @@ and do reach out at the same address if you encounter any issues with the remain
 * [Testfile1.fq](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Testfile1.fq)
 * [Testfile2.fq](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Testfile2.fq)
 * [Testfile3.fq](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Testfile3.fq)
-and the [public key](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/fega-norway-test.pub.pem) 
+and the [public key](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/fega-norway-test.pub.pem)
+
+
 
