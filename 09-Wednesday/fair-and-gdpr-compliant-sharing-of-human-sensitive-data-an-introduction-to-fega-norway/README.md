@@ -18,6 +18,7 @@ Funders and scientific best practice mandate that research data should be open; 
 
 We will present the Federated EGA network and the FEGA Norway node, which are the European solution for archiving genomic research data according to current best practices. We will also present upcoming infrastructure initiatives for human sensitive data, including the [1+ Million Genomes](https://digital-strategy.ec.europa.eu/en/policies/1-million-genomes) initiative, the [Genomic Data Infrastructure (GDI)](https://gdi.onemilliongenomes.eu/) project, and the [EOSC-ENTRUST](https://eosc-entrust.eu/) blueprint for federated sensitive data research, and describe how these relate to and support EHDS.
 
+* [Presentation 2 -Disease specifics - Standards.pdf](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Presentation%202%20-Disease%20specifics%20-%20Standards.pdf)
 * [Presentation 3 - FEGA Norway and 1+MG.pdf](https://github.com/bianchini88/OBiWoW-2026/blob/main/09-Wednesday/fair-and-gdpr-compliant-sharing-of-human-sensitive-data-an-introduction-to-fega-norway/Presentation%203%20-%20FEGA%20Norway%20and%201+MG.pdf)
   
 *Lunch break (12:00-12:30)*
