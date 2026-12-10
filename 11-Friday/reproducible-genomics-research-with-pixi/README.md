@@ -18,8 +18,8 @@ folder only links to them.
 
 #### Helpers
 
-- Jaime Castro-Mondragon,  Akershus universitetssykehus HF
-
+- Shinya Yoshida and Yusuf Maulana (MBZUAI)
+  
 ## Learning objectives
 
 After this workshop you can:
